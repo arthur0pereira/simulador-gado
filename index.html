@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Simulador de Recria e Engorda</title>
+<meta name="claude:search" content="Simulador didático de pecuária para recria e engorda de gado de corte. A pessoa informa cabeças, valor por cabeça, pesos, GMD, suplemento em porcentagem do peso vivo, custos e preço da arroba. Explica em linguagem simples o lucro, a margem ao mês, a arroba de equilíbrio, o GMD mínimo e compara com o CDI. Visual limpo em verde, tipo calculadora.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7f3;--card:#fff;--tx:#1d2a1f;--mut:#5f6f62;--pri:#2f5d3a;--bd:#d9e2d8;--inp:#fffbe0;--ok:#1b7a3a;--bad:#b3261e;--okbg:#e3f4e6;--badbg:#fbe5e3;--wn:#8a5a00;--wnbg:#fff1d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--card:#1b261e;--tx:#e6efe7;--mut:#9fb0a2;--pri:#6fbf85;--bd:#2c3b2f;--inp:#2a2d18;--ok:#6fd48a;--bad:#ff8a80;--okbg:#17321e;--badbg:#3a1a18;--wn:#f2c46d;--wnbg:#3a2e12}}
+:root[data-theme="dark"]{--bg:#121a14;--card:#1b261e;--tx:#e6efe7;--mut:#9fb0a2;--pri:#6fbf85;--bd:#2c3b2f;--inp:#2a2d18;--ok:#6fd48a;--bad:#ff8a80;--okbg:#17321e;--badbg:#3a1a18;--wn:#f2c46d;--wnbg:#3a2e12}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:4px 0 2px;color:var(--pri)}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:.82rem;color:var(--tx);margin-bottom:3px;font-weight:600}
+small{display:block;font-size:.72rem;color:var(--mut);margin-top:3px;line-height:1.3}
+input[type=number],input[type=text],select{width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--inp);color:var(--tx)}
+input:focus{outline:2px solid var(--pri)}
+.chk{display:flex;align-items:center;gap:8px;font-size:.95rem;margin:0}.chk input{width:20px;height:20px}
+.off{opacity:.45;pointer-events:none}
+.verdict{border-radius:14px;padding:16px;text-align:center;margin-bottom:14px}
+.verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.bad{background:var(--badbg);color:var(--bad)}.verdict.wn{background:var(--wnbg);color:var(--wn)}
+.verdict .big{font-size:2rem;font-weight:700}.verdict .s{font-size:.9rem}.verdict .m{font-size:1.1rem;font-weight:700;margin-top:6px}
+.warn{background:var(--badbg);color:var(--bad);border-radius:10px;padding:10px;margin-bottom:14px;font-size:.9rem}
+.story{font-size:.95rem}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border-bottom:0}.row span:first-child{color:var(--mut)}.row b{text-align:right}
+.bar{height:8px;border-radius:4px;background:var(--bd);margin:2px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+.bl{display:flex;justify-content:space-between;font-size:.85rem}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr.cur td{font-weight:700;background:var(--okbg)}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+button{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.note{font-size:.78rem;color:var(--mut);margin:8px 2px 24px}
+details{margin-top:8px;font-size:.88rem}summary{cursor:pointer;color:var(--pri);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Simulador de Recria e Engorda</h1>
+<p class="sub">Preencha os campos (a dica embaixo de cada um explica). Os valores iniciais são exemplos de dezembro de 2026: troque pelos seus.</p>
+<div id="form"></div>
+<div id="warn"></div>
+<div id="verdict" class="verdict"></div>
+<div class="card"><h2>A conta em linguagem simples</h2><div id="story" class="story"></div></div>
+<div class="card"><h2>Tempo e fases</h2><div id="fases"></div></div>
+<div class="card"><h2>Para onde vai o dinheiro (por cabeça)</h2><div id="custos"></div></div>
+<div class="card"><h2>Resultado</h2><div id="res"></div></div>
+<div class="card"><h2>Pontos de equilíbrio: até onde posso ir?</h2><div id="eq"></div></div>
+<div class="card"><h2>E se o preço de venda mudar?</h2><div class="scroll"><table id="sens"></table></div></div>
+<button id="reset">Voltar aos valores de exemplo</button>
+<p class="note">Fontes dos exemplos: Cepea (arroba ~R$ 395 em SP, dez/2026), Scot Consultoria e Compre Rural (bezerro ~9,5 @ por cabeça; aluguel de pasto de R$ 60 a R$ 90/cab/30 dias), Banco Central (Selic 13,75%, CDI ~13,7% a.a.), Funrural PF (alíquota ajustada em abr/2026: confirme com seu contador). Não é recomendação de investimento.</p>
+</main>
+<script>
+const G=[
+["Lote e compra",[["qtd","Quantidade de cabeças","n",100,"Tamanho do lote."],["valor","Valor por cabeça (R$)","n",3600,"Quanto paga por animal. Um bezerro de ~200 kg custa hoje perto de 9,5 arrobas."],["frete","Frete + comissão na compra (R$/cab)","n",60,"Transporte e corretagem."],["sanid","Sanidade (R$/cab)","n",40,"Vacinas, vermífugo, carrapaticida."],["pini","Peso inicial (kg)","n",200,"Peso do animal quando chega."]]],
+["Desempenho e venda",[["modo","Como vai vender?","s","gordo","O frigorífico paga pela arroba de carcaça. Outro fazendeiro compra a recria pelo peso vivo.",[["gordo","Boi gordo para o frigorífico"],["magro","Recria / boi magro para outro fazendeiro"]]],["pmagro","Preço de venda do magro (R$)","n",400,"Só na venda para fazendeiro. Informe o valor conforme a unidade ao lado."],["unid","Esse preço é por","s","arroba","Arroba de boi vivo = 30 kg de peso vivo (é assim que o mercado de reposição cota).",[["arroba","@ viva (30 kg)"],["kg","kg vivo"],["cab","cabeça"]]],["pfim","Peso final (kg)","n",390,"Peso de venda ao frigorífico, pesado na fazenda."],["gmd","GMD médio (kg/dia)","n",0.6,"Ganho médio diário: quantos kg o animal engorda por dia. Vale para a recria (e para a engorda se você não informar o GMD dela)."],["rend","Rendimento de carcaça (%)","n",52,"Da carcaça sobre o peso vivo. Machos costumam ficar entre 50% e 54%. Só vale para venda ao frigorífico."],["arroba","Preço da arroba (R$)","n",390,"Use o preço que o frigorífico paga na sua região, à vista ou a prazo."],["mort","Mortalidade (%)","n",1,"Animais que morrem no período. Perde o animal e o que gastou com ele."],["funrural","Funrural/impostos na venda (%)","n",1.63,"Retido pelo frigorífico sobre a venda (produtor pessoa física). Em venda entre produtores, confirme com seu contador."]]],
+["Custos por cabeça ao mês",[["terra","Custo da terra (R$/cab/mês)","n",60,"Aluguel do pasto ou o que a terra deixaria de render."],["outras","Outras despesas (R$/cab/mês)","n",20,"Mão de obra, energia, manutenção."],["cdi","CDI (% ao ano)","n",13.66,"Quanto o mesmo dinheiro renderia em renda fixa. É a régua para saber se vale o risco."]]],
+["Recria",[["pfr","Peso ao fim da recria (kg)","n",330,"Peso em que a recria termina e começa a engorda. Se vender a recria para fazendeiro, é o seu peso de venda."],["prod1","Produto","t","Proteinado","Nome do suplemento."],["pct1","% do peso vivo (PV)/dia","n",0.1,"É o consumo esperado, não a proteína: 0,1% de um animal de 300 kg = 300 g por dia."],["preco1","Preço do produto (R$/kg)","n",2.8,"Preço por kg do suplemento."]]]
+];
+const E=[["prod2","Produto","t","Proteico energético","Nome do suplemento."],["pct2","% do peso vivo (PV)/dia","n",0.3,"0,3% de um animal de 360 kg = 1,08 kg por dia."],["preco2","Preço do produto (R$/kg)","n",2.4,"Preço por kg."],["gmd2","GMD na engorda (kg/dia, opcional)","n",0.9,"Deixe vazio para usar o GMD médio."]];
+const KEY="recria-engorda-v2",ALL=[...G.flatMap(g=>g[1]),...E];
+const D={eng:true};ALL.forEach(f=>D[f[0]]=f[3]);
+let S=Object.assign({},D);
+try{const t=localStorage.getItem(KEY);if(t)Object.assign(S,JSON.parse(t))}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=v=>(v<0?"-":"")+"R$ "+Math.abs(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=v=>(v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";
+const nf=(v,d=1)=>v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=k=>{const v=parseFloat(S[k]);return isNaN(v)?0:v};
+const fld=f=>f[2]=="s"?`<div><label for="${f[0]}">${f[1]}</label><select id="${f[0]}">${f[5].map(o=>`<option value="${o[0]}" ${S[f[0]]==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select><small>${f[4]}</small></div>`:`<div><label for="${f[0]}">${f[1]}</label><input id="${f[0]}" type="${f[2]=="t"?"text":"number"}" ${f[2]=="n"?'inputmode="decimal" step="any"':""} value="${esc(S[f[0]])}"><small>${f[4]||""}</small></div>`;
+function build(){
+ let h=G.map(g=>`<div class="card"><h2>${g[0]}</h2><div class="grid">${g[1].map(fld).join("")}</div></div>`).join("");
+ h+=`<div class="card"><h2>Engorda (opcional)</h2><label class="chk"><input type="checkbox" id="eng" ${S.eng?"checked":""}> Incluir engorda (do fim da recria até o peso final)</label><div id="engf" class="grid ${S.eng?"":"off"}" style="margin-top:12px">${E.map(fld).join("")}</div></div>`;
+ $("form").innerHTML=h;
+ ALL.forEach(f=>$(f[0]).addEventListener("input",e=>{S[f[0]]=e.target.value;save();calc()}));
+ $("eng").addEventListener("change",e=>{S.eng=e.target.checked;$("engf").className="grid "+(S.eng?"":"off");save();calc()});
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ph(w0,w1,g,p,pr){if(w1<=w0||g<=0)return{d:0,kg:0,cost:0,kgd:0};const d=(w1-w0)/g,kg=p/100*(w0+w1)/2*d;return{d,kg,cost:kg*pr,kgd:kg/d}}
+function sim(price,k=1){
+ const mag=S.modo=="magro",eng=S.eng&&!mag,pi=num("pini"),pf=mag?num("pfr"):num("pfim"),g=num("gmd")*k,pr=eng?num("pfr"):pf,g2=(num("gmd2")>0?num("gmd2"):num("gmd"))*k;
+ const r1=ph(pi,pr,g,num("pct1"),num("preco1")),r2=eng?ph(pr,pf,g2,num("pct2"),num("preco2")):{d:0,kg:0,cost:0,kgd:0};
+ const dias=r1.d+r2.d,meses=dias/30,terra=num("terra")*meses,outras=num("outras")*meses;
+ const up=num("valor")+num("frete")+num("sanid"),oper=terra+outras+r1.cost+r2.cost,custo=up+oper;
+ const arr=mag?pf/30:pf*num("rend")/100/15,arrP=mag?(pf-pi)/30:(pf-pi)*num("rend")/100/15,un=mag?(S.unid=="kg"?pf:S.unid=="cab"?1:pf/30):arr;
+ const bruta=un*price*(1-num("mort")/100),receita=bruta*(1-num("funrural")/100),lucro=receita-custo;
+ const cdi=num("cdi")/100,oport=(up+oper/2)*(Math.pow(1+cdi,meses/12)-1),lcdi=lucro-oport;
+ const roi=custo?lucro/custo:0,marg=receita?lucro/receita:0;
+ return{r1,r2,pr,pi,pf,dias,meses,terra,outras,up,oper,custo,arr,arrP,receita,lucro,marg,mm:meses?marg/meses:0,oport,lcdi,
+  rm:meses&&1+roi>0?Math.pow(1+roi,1/meses)-1:0,cm:Math.pow(1+cdi,1/12)-1,gm:dias?(pf-pi)/dias:0,
+  un,eq:un?custo/(un*(1-num("mort")/100)*(1-num("funrural")/100)):0,cpa:arrP?(terra+outras+r1.cost+r2.cost+num("sanid"))/arrP:0};
+}
+const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+function gmdMin(price){const f=k=>sim(price,k).lucro;let lo=0.05,hi=4;if(f(hi)<0)return null;if(f(lo)>=0)return lo*num("gmd");for(let i=0;i<40;i++){const m=(lo+hi)/2;f(m)>=0?hi=m:lo=m}return sim(price,hi).gm}
+function calc(){
+ const mag=S.modo=="magro",w=[],pi=num("pini"),pr=num("pfr"),pf=mag?pr:num("pfim");["pfim","rend","arroba"].forEach(i=>$(i).parentElement.classList.toggle("off",mag));["pmagro","unid"].forEach(i=>$(i).parentElement.classList.toggle("off",!mag));$("eng").closest(".card").classList.toggle("off",mag);
+ if(pf<=pi)w.push("O peso final precisa ser maior que o peso inicial.");
+ if(num("gmd")<=0)w.push("Informe o GMD médio (maior que zero).");
+ if(S.eng&&!mag&&!(pr>pi&&pr<pf))w.push("O peso ao fim da recria precisa ficar entre o peso inicial e o peso final.");
+ $("warn").innerHTML=w.length?`<div class="warn">${w.join("<br>")}</div>`:"";
+ const p=mag?num("pmagro"):num("arroba"),r=sim(p),q=num("qtd"),un_t=mag?({arroba:"por arroba viva (30 kg)",kg:"por kg vivo",cab:"por cabeça"})[S.unid]:"por arroba de carcaça",ok=r.lucro>=0,vence=r.lcdi>=0;
+ const st=!ok?"bad":vence?"ok":"wn";
+ $("verdict").className="verdict "+st;
+ $("verdict").innerHTML=`<div class="s">${!ok?"A conta não fecha ✖":vence?"Dá lucro e rende mais que o CDI ✔":"Dá lucro, mas o CDI renderia mais ⚠"}</div><div class="big">${brl(r.lucro)}</div><div class="s">de lucro por cabeça em ${nf(r.meses)} meses · lote: ${brl(r.lucro*q)}</div><div class="m">Margem ao mês: ${pct(r.mm)}</div><div class="s">margem total ${pct(r.marg)} · capital rende ${pct(r.rm)} ao mês (CDI: ${pct(r.cm)})</div>`;
+ $("story").innerHTML=`Você compra <b>${q}</b> animais de <b>${nf(pi,0)} kg</b> por <b>${brl(num("valor"))}</b> cada e fica com eles <b>${nf(r.dias,0)} dias</b>. Nesse tempo cada animal gasta <b>${brl(r.oper+num("sanid"))}</b> com terra, suplemento, sanidade e outras despesas e sai com <b>${nf(pf,0)} kg</b> (<b>${nf(r.arr,2)} @</b>). Vendendo ${mag?"para outro fazendeiro":"ao frigorífico"} a ${brl(p)} ${un_t}, e já descontando mortalidade e Funrural, entram <b>${brl(r.receita)}</b>. Do custo total de <b>${brl(r.custo)}</b> sobram <b>${brl(r.lucro)}</b> por cabeça. O mesmo dinheiro no CDI renderia ${brl(r.oport)} no período, então <b>${vence?"a pecuária ganha do CDI em "+brl(r.lcdi):"o CDI ganharia em "+brl(-r.lcdi)}</b>.`;
+ const f=(t,a,b,x,pn)=>x.d?row(t,`${nf(x.d,0)} dias · ${nf(a,0)} → ${nf(b,0)} kg`)+row("Consumo de "+esc(pn),`${nf(x.kgd,2)} kg/cab/dia · ${nf(x.kg)} kg no total`):"";
+ $("fases").innerHTML=row("Tempo com o gado",`${nf(r.dias,0)} dias (${nf(r.meses)} meses)`)+f("Recria",r.pi,r.pr,r.r1,S.prod1)+(S.eng&&!mag?f("Engorda",r.pr,r.pf,r.r2,S.prod2):"")+row("GMD médio do período",nf(r.gm,2)+" kg/dia")+row(mag?"Arrobas vivas na saída (30 kg)":"Arrobas de carcaça na saída",nf(r.arr,2)+" @");
+ const it=[["Compra do animal",num("valor")],["Frete, comissão e sanidade",num("frete")+num("sanid")],["Terra",r.terra],["Outras despesas",r.outras],["Suplemento na recria",r.r1.cost]];
+ if(S.eng&&!mag)it.push(["Suplemento na engorda",r.r2.cost]);
+ $("custos").innerHTML=it.map(([n,v])=>{const s=r.custo?v/r.custo:0;return `<div class="bl"><span>${n}</span><b>${brl(v)} · ${nf(s*100,0)}%</b></div><div class="bar"><i style="width:${s*100}%"></i></div>`}).join("")+row("Custo total",brl(r.custo));
+ $("res").innerHTML=row("Venda líquida por cabeça",brl(r.receita))+row("Lucro por cabeça",`<span class="${ok?"pos":"neg"}">${brl(r.lucro)}</span>`)+row("Custo de oportunidade (CDI)",brl(r.oport))+row("Lucro depois do CDI",`<span class="${vence?"pos":"neg"}">${brl(r.lcdi)}</span>`)+row("Margem ao mês (margem ÷ meses)",pct(r.mm))+row("Rendimento do capital ao mês",pct(r.rm))+row("Custo por @ produzida",brl(r.cpa))+row("Investimento do lote",brl(r.custo*q))+row("Lucro do lote",`<span class="${ok?"pos":"neg"}">${brl(r.lucro*q)}</span>`);
+ const gm=gmdMin(p);
+ $("eq").innerHTML=row("Preço de equilíbrio, "+un_t+" (abaixo disso perde)",brl(r.eq))+row("Preço máximo por cabeça na compra para empatar","≈ "+brl(num("valor")+r.lucro))+row("Preço máximo para ainda vencer o CDI","≈ "+brl(num("valor")+r.lcdi))+row("GMD mínimo para fechar a conta",gm==null?"não fecha nem com GMD alto":nf(gm,2)+" kg/dia")+
+  `<details><summary>Como ler isto</summary>Arroba de equilíbrio é o preço de venda que zera o lucro. O preço máximo de compra mostra quanto você poderia pagar a mais por cabeça antes de perder. O GMD mínimo é o ganho diário que o lote precisa ter, mantendo o resto igual, para não dar prejuízo: ganhar peso mais rápido dilui terra e despesas.</details>`;
+ const stp=mag?(S.unid=="kg"?1:S.unid=="cab"?100:20):20,ps=[-2,-1,0,1,2].map(d=>p+d*stp).filter(x=>x>0);
+ $("sens").innerHTML="<tr><th>Preço</th><th>Lucro/cab</th><th>Lucro do lote</th><th>Margem/mês</th></tr>"+ps.map(x=>{const s=sim(x),c=s.lucro>=0?"pos":"neg";return `<tr class="${x==p?"cur":""}"><td>${brl(x)}</td><td class="${c}">${brl(s.lucro)}</td><td class="${c}">${brl(s.lucro*q)}</td><td>${pct(s.mm)}</td></tr>`}).join("");
+}
+$("reset").onclick=()=>{S=Object.assign({},D);save();build();calc()};
+build();calc();
+</script>
+</body>
+</html>
