@@ -1,0 +1,18 @@
+# segredos
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# dependências e builds
+node_modules/
+.next/
+.open-next/
+.wrangler/
+
+# gerados pelo vinext
+/dist/
+.vinext/
+.cloudflare/
+next-env.d.ts
+tsconfig.tsbuildinfo

@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "@fontsource-variable/outfit";
+@import "./motion.css";
+
+/* Outfit, fonte fina. Os "pesos" do Tailwind e do HeroUI ficam um degrau mais leves. */
+@theme {
+  --font-sans: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 450;
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 550;
+}
+
+:root {
+  --accent: oklch(0.45 0.1 150);
+  --accent-foreground: oklch(0.99 0 0);
+  --muted: oklch(0.46 0.01 150);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-weight: 300;
+  }
+  b,
+  strong,
+  th {
+    font-weight: 500;
+  }
+  /* texto pequeno precisa de mais corpo para ser lido no sol */
+  .text-sm,
+  .text-xs {
+    font-weight: 400;
+  }
+}
