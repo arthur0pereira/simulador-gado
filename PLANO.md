@@ -78,14 +78,16 @@ Outros pontos:
 
 ## Fases
 
+O pagamento é a última etapa (decisão do dono do projeto em 19/12/2026).
+
 | Fase | O que fazer | Pronto quando |
 |---|---|---|
-| 0. Teste técnico | Resolver as pendências; Next.js mínimo na Cloudflare com login e Neon | Login funciona dentro dos limites grátis, já com HeroUI |
-| 1. Simulador | Portar o cálculo para TypeScript, com testes comparando ao `index.html` | Os resultados são iguais |
-| 2. Pagamento | Checkout, webhook, verificação e e-mail de criação de senha | Uma compra de teste libera o acesso |
-| 3. Cliente | Salvar simulações e gerar PDF no navegador | O cliente salva, reabre e baixa |
-| 4. Afiliados e painel | Links, comissões, repasses, bloqueio por reembolso | A venda aparece ligada ao afiliado |
-| 5. Lançamento | Domínio, página de vendas, termos e política de privacidade (LGPD) | Uma compra real funciona do início ao fim |
+| 0. Teste técnico | Publicar a versão de teste e medir o login | Login funciona dentro dos limites grátis |
+| 1. Simulador | Cálculo em TypeScript, preenchimento em passos, resultado e animações | Feito |
+| 2. Cliente | Salvar simulações e gerar PDF no navegador | O cliente salva, reabre e baixa |
+| 3. Afiliados e painel | Links, clientes, liberação manual de acesso, repasses | O link fica registrado e o painel funciona com vendas de exemplo |
+| 4. Preparar lançamento | Domínio, página de vendas, termos e política de privacidade (LGPD) | Páginas no ar no domínio, com e-mail verificado |
+| 5. Pagamento | Checkout, webhook, verificação, e-mail de criação de senha, bloqueio por reembolso | Uma compra real libera o acesso e aparece ligada ao afiliado |
 
 ## Custos e margem
 

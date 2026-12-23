@@ -16,3 +16,6 @@ node_modules/
 .cloudflare/
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+# cache do HyperFrames
+.hyperframes/

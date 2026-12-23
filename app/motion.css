@@ -65,6 +65,40 @@
   navigation: auto;
 }
 
+/* preloader: ao encerrar o vídeo, a cortina sobe inteiriça (118vh = tela + borda ondulada) */
+@keyframes curtain-up {
+  to {
+    transform: translate3d(0, calc(-100% - 18vh), 0);
+  }
+}
+@keyframes preloader-video-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -36px, 0) scale(0.97);
+  }
+}
+.preloader-curtain {
+  will-change: transform;
+  animation: curtain-up 1000ms cubic-bezier(0.7, 0, 0.2, 1) 160ms forwards;
+}
+.preloader-curtain--back {
+  animation-delay: 300ms;
+}
+.preloader-video-exit {
+  will-change: transform, opacity;
+  animation: preloader-video-out 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+/*
+ * O navegador pode decodificar o fundo do vídeo 1 tom diferente do fundo da página.
+ * Clareia um pouco e usa "darken": o fundo fica idêntico e o logo (mais escuro) não muda.
+ */
+.preloader-video-layer {
+  mix-blend-mode: darken;
+}
+.preloader-video {
+  filter: brightness(1.012);
+}
+
 /* troca de passo: sai por um lado, entra pelo outro */
 .vt-step {
   view-transition-name: step;
@@ -119,6 +153,9 @@ html[data-direction="back"]::view-transition-new(step) {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+  }
+  .preloader {
+    display: none;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),

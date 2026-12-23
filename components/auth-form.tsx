@@ -3,6 +3,7 @@
 import { Button, FieldError, Form, Input, Label, Spinner, TextField } from "@heroui/react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 import { authClient } from "@/lib/auth-client";
 
 const MESSAGES: Record<string, string> = {
@@ -41,39 +42,55 @@ export function AuthForm({ mode }: { mode: "entrar" | "cadastro" }) {
   }
 
   return (
-    <>
-      <h1 className="text-3xl font-bold">{isSignUp ? "Criar conta" : "Entrar"}</h1>
-      <Form className="flex flex-col gap-4" method="post" onSubmit={onSubmit}>
-        {isSignUp && (
-          <TextField isRequired name="name">
-            <Label>Seu nome</Label>
-            <Input autoComplete="name" className="h-12 text-base" />
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col items-center gap-2 pt-2 text-center">
+        <BrandLogo variant="horizontal" href="/" className="h-10 w-auto" />
+        <p className="text-muted text-sm">Simulador de recria e engorda</p>
+      </div>
+
+      <section className="bg-surface flex flex-col gap-5 rounded-3xl p-6 shadow-sm ring-1 ring-black/5">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-extrabold">{isSignUp ? "Criar sua conta" : "Entrar na conta"}</h1>
+          <p className="text-muted text-sm">
+            {isSignUp
+              ? "Preencha seus dados para acessar o simulador."
+              : "Use o mesmo e-mail e senha cadastrados na sua compra."}
+          </p>
+        </div>
+
+        <Form className="flex flex-col gap-4" method="post" onSubmit={onSubmit}>
+          {isSignUp && (
+            <TextField isRequired name="name">
+              <Label>Seu nome</Label>
+              <Input autoComplete="name" className="h-12 text-base" />
+              <FieldError />
+            </TextField>
+          )}
+          <TextField isRequired name="email" type="email">
+            <Label>E-mail</Label>
+            <Input autoComplete="email" className="h-12 text-base" />
             <FieldError />
           </TextField>
-        )}
-        <TextField isRequired name="email" type="email">
-          <Label>E-mail</Label>
-          <Input autoComplete="email" className="h-12 text-base" />
-          <FieldError />
-        </TextField>
-        <TextField isRequired name="password" type="password" minLength={8}>
-          <Label>Senha</Label>
-          <Input autoComplete={isSignUp ? "new-password" : "current-password"} className="h-12 text-base" />
-          <FieldError />
-        </TextField>
-        {error && (
-          <p role="alert" className="enter text-danger font-semibold">
-            {error}
-          </p>
-        )}
-        <Button type="submit" fullWidth className="h-12 text-base" isPending={pending}>
-          {pending && <Spinner color="current" size="sm" />}
-          {pending ? "Aguarde..." : isSignUp ? "Criar conta" : "Entrar"}
-        </Button>
-      </Form>
-      <Link href={isSignUp ? "/entrar" : "/cadastro"} className="py-3 text-center underline">
-        {isSignUp ? "Já tenho conta" : "Ainda não tenho conta"}
+          <TextField isRequired name="password" type="password" minLength={8}>
+            <Label>Senha</Label>
+            <Input autoComplete={isSignUp ? "new-password" : "current-password"} className="h-12 text-base" />
+            <FieldError />
+          </TextField>
+          {error && (
+            <p role="alert" className="enter text-danger font-semibold">
+              {error}
+            </p>
+          )}
+          <Button type="submit" fullWidth className="mt-1 h-12 text-base font-bold" isPending={pending}>
+            {pending && <Spinner color="current" size="sm" />}
+            {pending ? "Aguarde..." : isSignUp ? "Criar conta" : "Entrar"}
+          </Button>
+        </Form>
+      </section>
+
+      <Link href={isSignUp ? "/entrar" : "/cadastro"} className="text-muted hover:text-foreground py-2 text-center text-sm underline underline-offset-4">
+        {isSignUp ? "Já tenho conta — entrar" : "Ainda não tenho conta — criar acesso"}
       </Link>
-    </>
+    </div>
   );
 }

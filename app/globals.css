@@ -10,12 +10,16 @@
   --font-weight-semibold: 450;
   --font-weight-bold: 500;
   --font-weight-extrabold: 550;
+  --color-brand-gold: #c6861c;
 }
 
 :root {
-  --accent: oklch(0.45 0.1 150);
-  --accent-foreground: oklch(0.99 0 0);
-  --muted: oklch(0.46 0.01 150);
+  --background: #f6f7f4;
+  --foreground: #16211b;
+  --accent: #236436;
+  --accent-foreground: #ffffff;
+  --muted: #545a55;
+  --brand-gold: #c6861c;
 }
 
 @layer base {
