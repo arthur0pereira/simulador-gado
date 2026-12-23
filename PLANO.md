@@ -15,8 +15,8 @@ Valores e limites consultados em 19/12/2026. Confira antes de cada decisão de c
 | Compra | Paga primeiro, cadastra depois |
 | Login | E-mail e senha, com o mesmo e-mail da compra |
 | Pagamento | InfinitePay (Checkout Integrado), Pix e cartão, recebendo com CPF |
-| Afiliados | Link com 20% (R$ 9,58), sem desconto; último clique, 30 dias |
-| Painel | Só do administrador: clientes, vendas, afiliado de origem, repasses, reenvio de acesso |
+| Afiliados | Link `/?ref=código`, sem desconto; 20% (R$ 9,58) ajustável por afiliado; último clique, 30 dias; com login e acesso ao simulador |
+| Painel | Administrador: clientes, vendas, afiliados, repasses, reenvio de acesso. Afiliado: só os próprios números |
 | Domínio | `.com.br` (único custo fixo) |
 | Componentes | HeroUI v3, na calculadora e no painel |
 | Layout | Preenchimento em passos (opção A) e tela de resultado (opção C) |
@@ -65,6 +65,17 @@ Outros pontos:
 
 - Fase 0: funcionando localmente. Falta publicar e medir o limite de CPU.
 - Fase 1: simulador portado (passos e resultado), com o cálculo igual ao do `index.html` em 2000 cenários. Os dados ficam no navegador; salvar na conta é a Fase 3.
+
+- Fase 2: salvar, reabrir, excluir e baixar em PDF, funcionando localmente.
+- Painel do administrador (`/admin`, conta com o e-mail de `ADMIN_EMAIL`): visão geral, clientes (criar, bloquear, redefinir senha) logs de erros e financeiro (recebido por dia, sobra estimada, repasses e registros; vazio até o checkout; preço e InfiniteTag editáveis, chaves só na env), funcionando localmente.
+- Afiliados: cadastro e ficha em `/admin/afiliados`, painel do afiliado em `/afiliado`, contagem de cliques, QR code e repasses, funcionando localmente. Vendas e comissões ficam zeradas até o checkout.
+
+## Afiliados
+
+- Conta 1 clique por visitante por dia, sem guardar IP; robôs conhecidos são ignorados.
+- A comissão é gravada em cada venda, fica "a liberar" por 7 dias e não vale para venda reembolsada, para afiliado pausado nem para quem compra pelo próprio link.
+- **Para a Fase 5:** ao criar o pedido, chamar `attributeSale` (`lib/affiliates.ts`) com o cookie `ref` e gravar `affiliateId` e `commissionCents` em `payment`.
+- A política de privacidade precisa citar os cookies `ref` (indicação) e `vid` (visitante), de 30 dias.
 
 ## Como rodar
 
