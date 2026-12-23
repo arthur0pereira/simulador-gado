@@ -22,6 +22,62 @@
   --brand-gold: #c6861c;
 }
 
+/*
+ * Rolagem da página: a barra nativa some em todo lugar e, no desktop (mouse),
+ * o components/scroll-indicator.tsx desenha só o indicador.
+ */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+.scroll-indicator {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scroll-indicator:not([hidden]) {
+    display: block;
+  }
+}
+/* área de pegar com 12px; o traço visível tem 5px */
+.scroll-indicator {
+  position: fixed;
+  top: 4px;
+  right: 0;
+  z-index: 40;
+  width: 12px;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.scroll-indicator::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  right: 3px;
+  width: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 65%, transparent);
+  transition:
+    width 150ms ease,
+    background-color 150ms ease;
+}
+.scroll-indicator[data-visible] {
+  opacity: 1;
+  transition-duration: 120ms;
+}
+.scroll-indicator:hover::after,
+.scroll-indicator:active::after {
+  width: 7px;
+  background: var(--accent);
+}
+
+/* o painel do administrador usa uma coluna mais larga */
+main:has([data-wide]) {
+  max-width: 56rem;
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);

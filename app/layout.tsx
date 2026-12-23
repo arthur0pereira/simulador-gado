@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { ErrorReporter } from "@/components/error-reporter";
 import { Preloader } from "@/components/preloader";
+import { RefTracker } from "@/components/ref-tracker";
+import { ScrollIndicator } from "@/components/scroll-indicator";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,7 +31,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className="light" data-theme="light">
       <body className="bg-background text-foreground min-h-screen text-base antialiased">
+        <ErrorReporter />
+        <RefTracker />
         <Preloader />
+        <ScrollIndicator />
         <main className="stagger mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-8 sm:py-10">{children}</main>
       </body>
     </html>

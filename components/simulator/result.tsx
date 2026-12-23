@@ -3,13 +3,14 @@
 import { Button, Label, Slider } from "@heroui/react";
 import { AnimatedNumber } from "@/components/animated-number";
 import { brl, num, pct } from "@/lib/format";
+import { costs, priceUnit, verdict } from "@/lib/report";
 import { minDailyGain, priceSteps, salePrice, simulate, warnings, type Inputs, type NumberKey, type Result } from "@/lib/simulator";
 import { More } from "./fields";
 
 export function status(r: Result) {
-  if (r.lucro < 0) return { tone: "bg-red-100 text-red-900", text: "A conta não fecha ✖" };
-  if (r.lcdi < 0) return { tone: "bg-amber-100 text-amber-900", text: "Dá lucro, mas o CDI renderia mais ⚠" };
-  return { tone: "bg-green-100 text-green-900", text: "Dá lucro e rende mais que o CDI ✔" };
+  if (r.lucro < 0) return { tone: "bg-red-100 text-red-900", text: verdict(r) };
+  if (r.lcdi < 0) return { tone: "bg-amber-100 text-amber-900", text: verdict(r) };
+  return { tone: "bg-green-100 text-green-900", text: verdict(r) };
 }
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -53,20 +54,11 @@ export function ResultView(props: {
   const price = salePrice(s);
   const r = simulate(s, price);
   const q = Number.isNaN(s.qtd) ? 0 : s.qtd;
-  const unit = mag ? { arroba: "por arroba viva (30 kg)", kg: "por kg vivo", cab: "por cabeça" }[s.unid] : "por arroba de carcaça";
+  const unit = priceUnit(s);
   const st = status(r);
   const minGain = minDailyGain(s, price);
   const changed = JSON.stringify(s) !== JSON.stringify(props.base);
   const valor = Number.isNaN(s.valor) ? 0 : s.valor;
-
-  const costs: [string, number][] = [
-    ["Compra do animal", valor],
-    ["Frete, comissão e sanidade", r.up - valor],
-    ["Pasto", r.terra],
-    ["Outras despesas", r.outras],
-    ["Suplemento na recria", r.r1.cost],
-    ...(s.eng && !mag ? [["Suplemento na engorda", r.r2.cost] as [string, number]] : []),
-  ];
 
   return (
     <div className="stagger flex flex-col gap-4">
@@ -85,15 +77,15 @@ export function ResultView(props: {
         <p className="mt-1 text-4xl font-extrabold">
           <AnimatedNumber value={r.lucro * q} format={brl} />
         </p>
-        <p>de lucro no lote de {num(q, 0)} cabeças</p>
+        <p>Resultado do lote de {num(q, 0)} cabeças</p>
         <p className="mt-2 text-lg font-bold">{brl(r.lucro)} por cabeça em {num(r.meses)} meses</p>
         <p className="text-sm">
-          Margem ao mês: {pct(r.mm)} · margem total {pct(r.marg)} · o dinheiro rende {pct(r.rm)} ao mês (CDI: {pct(r.cm)})
+          Rendimento ao mês: {pct(r.rm)} (CDI: {pct(r.cm)}) · Margem ao mês: {pct(r.mm)} · Margem total: {pct(r.marg)}
         </p>
       </section>
 
       <section className="bg-surface flex flex-col gap-4 rounded-3xl p-5 shadow-sm">
-        <h2 className="text-xl font-bold">E se mudar? Arraste</h2>
+        <h2 className="text-xl font-bold">Testar outros valores</h2>
         {whatIfSliders(s).map((w) => {
           const value = Number.isNaN(s[w.key]) ? 0 : s[w.key];
           const start = Number.isNaN(props.base[w.key]) ? 0 : props.base[w.key];
@@ -120,32 +112,37 @@ export function ResultView(props: {
         })}
         {changed && (
           <Button variant="outline" fullWidth className="h-12 text-base" onPress={props.onClearWhatIf}>
-            Voltar aos meus números
+            Desfazer o teste
           </Button>
         )}
       </section>
 
       <section className="bg-surface rounded-3xl px-5 py-3 shadow-sm">
-        <Row label={`Preço para empatar, ${unit}`} value={brl(r.eq)} />
-        <Row label="Máximo a pagar por cabeça para empatar" value={"≈\u00a0" + brl(valor + r.lucro)} />
-        <Row label="Máximo a pagar para ainda vencer o CDI" value={"≈\u00a0" + brl(valor + r.lcdi)} />
-        <Row label="Ganho por dia mínimo para não perder" value={minGain == null ? "não fecha nem com ganho alto" : num(minGain, 2) + "\u00a0kg"} />
+        <Row label={`Preço de venda para empatar, ${unit}`} value={brl(r.eq)} />
+        <Row label="Preço máximo de compra sem prejuízo" value={"≈\u00a0" + brl(valor + r.lucro)} />
+        <Row label="Preço máximo de compra para superar o CDI" value={"≈\u00a0" + brl(valor + r.lcdi)} />
+        <Row label="Ganho mínimo por dia sem prejuízo" value={minGain == null ? "prejuízo mesmo com ganho alto" : num(minGain, 2) + "\u00a0kg"} />
       </section>
 
       <section className="bg-surface rounded-3xl px-5 py-2 shadow-sm">
-        <More title="A conta em palavras">
+        <More title="Resumo da conta">
           <p>
-            Você compra <b>{num(q, 0)}</b> animais de <b>{num(r.pi, 0)} kg</b> por <b>{brl(valor)}</b> cada e fica com eles{" "}
-            <b>{num(r.dias, 0)} dias</b>. Nesse tempo cada animal gasta <b>{brl(r.custo - valor)}</b> com pasto, suplemento,
-            sanidade, frete e outras despesas e sai com <b>{num(r.pf, 0)} kg</b> (<b>{num(r.arr, 2)} @</b>). Vendendo{" "}
-            {mag ? "para outro fazendeiro" : "ao frigorífico"} a {brl(price)} {unit}, já descontando mortalidade e Funrural,
-            entram <b>{brl(r.receita)}</b>. Do custo total de <b>{brl(r.custo)}</b> sobram <b>{brl(r.lucro)}</b> por cabeça. O
-            mesmo dinheiro no CDI renderia {brl(r.oport)} no período, então{" "}
-            <b>{r.lcdi >= 0 ? "a pecuária ganha do CDI em " + brl(r.lcdi) : "o CDI ganharia em " + brl(-r.lcdi)}</b>.
+            Compra de <b>{num(q, 0)}</b> animais de <b>{num(r.pi, 0)} kg</b>, a <b>{brl(valor)}</b> cada. Prazo de{" "}
+            <b>{num(r.dias, 0)} dias</b>. No período, cada animal custa mais <b>{brl(r.custo - valor)}</b> (pasto,
+            suplemento, sanidade, frete e outras despesas) e chega a <b>{num(r.pf, 0)} kg</b> (<b>{num(r.arr, 2)} @</b>).
+          </p>
+          <p>
+            Venda {mag ? "para outro fazendeiro" : "ao frigorífico"} a {brl(price)} {unit}. Descontados mortalidade e
+            Funrural, entram <b>{brl(r.receita)}</b> por cabeça. O custo total é <b>{brl(r.custo)}</b> e o resultado,{" "}
+            <b>{brl(r.lucro)}</b>.
+          </p>
+          <p>
+            No CDI, o mesmo dinheiro renderia {brl(r.oport)} no período.{" "}
+            <b>O gado rende {brl(Math.abs(r.lcdi))} {r.lcdi >= 0 ? "a mais" : "a menos"} que o CDI.</b>
           </p>
         </More>
-        <More title="Para onde vai o dinheiro (por cabeça)">
-          {costs.map(([name, value]) => {
+        <More title="Custos por cabeça">
+          {costs(s, r).map(([name, value]) => {
             const share = r.custo ? value / r.custo : 0;
             return (
               <div key={name}>
@@ -161,9 +158,9 @@ export function ResultView(props: {
           })}
           <Row label="Custo total" value={brl(r.custo)} />
         </More>
-        <More title="Tempo e fases">
+        <More title="Prazo e fases">
           <div>
-            <Row label="Tempo com o gado" value={`${num(r.dias, 0)} dias (${num(r.meses)} meses)`} />
+            <Row label="Prazo total" value={`${num(r.dias, 0)} dias (${num(r.meses)} meses)`} />
             {r.r1.d > 0 && (
               <>
                 <Row label="Recria" value={`${num(r.r1.d, 0)} dias · ${num(r.pi, 0)} → ${num(r.pr, 0)} kg`} />
@@ -180,17 +177,17 @@ export function ResultView(props: {
             <Row label={mag ? "Arrobas vivas na saída (30 kg)" : "Arrobas de carcaça na saída"} value={num(r.arr, 2) + " @"} />
           </div>
         </More>
-        <More title="Todos os números">
+        <More title="Números detalhados">
           <div>
             <Row label="Venda líquida por cabeça" value={brl(r.receita)} />
             <Row label="Lucro por cabeça" value={brl(r.lucro)} />
             <Row label="Quanto o CDI renderia" value={brl(r.oport)} />
-            <Row label="Lucro depois do CDI" value={brl(r.lcdi)} />
+            <Row label="Diferença para o CDI" value={brl(r.lcdi)} />
             <Row label="Custo por arroba produzida" value={brl(r.cpa)} />
             <Row label="Investimento no lote" value={brl(r.custo * q)} />
           </div>
         </More>
-        <More title="E se o preço de venda mudar?">
+        <More title="Resultado por preço de venda">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-xs whitespace-nowrap">
               <thead>
@@ -198,7 +195,7 @@ export function ResultView(props: {
                   <th className="py-2 text-left">Preço</th>
                   <th className="px-1">Por cabeça</th>
                   <th className="px-1">No lote</th>
-                  <th>Ao mês</th>
+                  <th>Margem ao mês</th>
                 </tr>
               </thead>
               <tbody>
