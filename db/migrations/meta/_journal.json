@@ -15,6 +15,48 @@
       "when": 1797711043036,
       "tag": "0001_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798040686256,
+      "tag": "0002_magical_mephisto",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798040973346,
+      "tag": "0003_lean_mongoose",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798042881914,
+      "tag": "0004_brown_dormammu",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798049972515,
+      "tag": "0005_slow_lockheed",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798050463620,
+      "tag": "0006_melted_korvac",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798056538986,
+      "tag": "0007_dry_junta",
+      "breakpoints": true
     }
   ]
 }

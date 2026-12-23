@@ -1,0 +1,1 @@
+ALTER TABLE "error_log" ADD COLUMN "seen_at" timestamp;
