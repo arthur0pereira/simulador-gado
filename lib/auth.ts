@@ -1,41 +1,111 @@
-import { env } from "cloudflare:workers";
+import { env, waitUntil } from "cloudflare:workers";
 import { neon } from "@neondatabase/serverless";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "@/db/schema";
+import { ensureAdminAccount, isAdminEmail } from "./admin-account";
+import { attemptsLeft, emailProblem, nameProblem, passwordProblem } from "./auth-rules";
+import { recordError } from "./errors";
+import { attemptState, clearAttempts, countAttempt } from "./login-attempts";
 import { passwordInDatabase } from "./password";
 
 function createAuth() {
   const sql = neon(env.DATABASE_URL);
+  const db = drizzle({ client: sql, schema });
+  const touch = async ({ userId }: { userId: string }) => {
+    await db.update(schema.user).set({ lastAccessAt: new Date() }).where(eq(schema.user.id, userId));
+  };
+
+  const attemptKey = (headers: Headers | undefined, email: string) =>
+    `${headers?.get("cf-connecting-ip") ?? "sem-ip"}|${email.trim().toLowerCase()}`;
+  const locked = (ms: number) =>
+    new APIError("TOO_MANY_REQUESTS", { code: "LOGIN_LOCKED", message: "Too many attempts", retryAfter: Math.ceil(ms / 1000) });
+  const refuse = (problem: string | null) => {
+    if (problem) throw new APIError("BAD_REQUEST", { code: "INVALID_FIELD", message: problem });
+  };
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
 
   return betterAuth({
     appName: "Simulador de Recria e Engorda",
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
-    database: drizzleAdapter(drizzle({ client: sql, schema }), { provider: "pg", schema }),
+    database: drizzleAdapter(db, { provider: "pg", schema }),
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
       maxPasswordLength: 72,
-      password: passwordInDatabase(sql),
+      password: passwordInDatabase(sql, () => env.ADMIN_PASSWORD),
+    },
+    hooks: {
+      // roda depois do limite de tentativas
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === "/sign-up/email") {
+          refuse(nameProblem(text(ctx.body?.name)) ?? emailProblem(text(ctx.body?.email)) ?? passwordProblem(text(ctx.body?.password)));
+        }
+        if (ctx.path === "/change-password") refuse(passwordProblem(text(ctx.body?.newPassword)));
+        if (ctx.path === "/update-user" && ctx.body?.name !== undefined) refuse(nameProblem(text(ctx.body.name)));
+        if (ctx.path === "/sign-in/email" && typeof ctx.body?.email === "string") {
+          const wait = await countAttempt(sql, attemptKey(ctx.headers, ctx.body.email));
+          if (wait) throw locked(wait);
+          if (isAdminEmail(ctx.body.email)) await ensureAdminAccount(db);
+        }
+      }),
+      // acertou: zera a contagem. Errou: avisa quanto falta para travar.
+      after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/sign-in/email" || typeof ctx.body?.email !== "string") return;
+        const key = attemptKey(ctx.headers, ctx.body.email);
+        if (ctx.context.newSession) return clearAttempts(sql, key);
+        const { returned } = ctx.context;
+        if (!(returned instanceof APIError) || returned.body?.code !== "INVALID_EMAIL_OR_PASSWORD") return;
+        const { failures, lockedMs } = await attemptState(sql, key);
+        if (lockedMs) throw locked(lockedMs);
+        const remaining = attemptsLeft(failures);
+        if (remaining) throw new APIError("UNAUTHORIZED", { ...returned.body, remaining });
+      }),
     },
     databaseHooks: {
       user: {
         create: {
-          // Até existir pagamento (Fase 2), a versão publicada só aceita o cadastro do administrador.
+          // Até existir pagamento (Fase 2), a versão publicada não aceita cadastro.
+          // O e-mail do administrador nunca se cadastra: a conta dele vem da env.
           before: async (user) => {
-            const isAdmin = user.email.toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase();
-            if (!import.meta.env.DEV && !isAdmin) {
+            if (!import.meta.env.DEV || isAdminEmail(user.email)) {
               throw new APIError("FORBIDDEN", { code: "SIGNUP_CLOSED", message: "Signup is closed" });
             }
           },
         },
       },
+      session: {
+        create: {
+          before: async (session) => {
+            const [found] = await db
+              .select({ blockedAt: schema.user.blockedAt })
+              .from(schema.user)
+              .where(eq(schema.user.id, session.userId));
+            if (found?.blockedAt) {
+              throw new APIError("FORBIDDEN", { code: "ACCOUNT_BLOCKED", message: "Account is blocked" });
+            }
+          },
+          after: touch,
+        },
+        update: { after: touch },
+      },
+    },
+    // erros internos do login também vão para o painel
+    logger: {
+      log: (level, message, ...args) => {
+        console[level](message, ...args);
+        if (level !== "error") return;
+        const cause = args.find((arg) => arg instanceof Error);
+        waitUntil(recordError("server", { message: `Login: ${message} ${cause?.message ?? ""}`, stack: cause?.stack, path: "/api/auth" }));
+      },
     },
     // em memória não funciona nos Workers; o limite de tentativas fica no banco
-    rateLimit: { enabled: true, storage: "database" },
+    // no login, a trava principal é a contagem acima; este teto segura quem troca de e-mail a cada tentativa
+    rateLimit: { enabled: true, storage: "database", customRules: { "/sign-in/email": { window: 60, max: 30 } } },
     advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
   });
 }
