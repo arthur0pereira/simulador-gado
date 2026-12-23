@@ -7,6 +7,14 @@
       "source": "better-auth/skills",
       "sourceType": "github"
     },
+    "copywriting": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "2446a866518cae9503a96bb691c7233521bb99d0fc54b33a18d8bd8c4555609b",
+      "installMode": "copy",
+      "skillPath": "skills/copywriting/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
     "email-and-password-best-practices": {
       "commit": "20c9e88a5c007461a703f1c213572b073196113e",
       "computedHash": "407c1244202876daa748818ed41dc55afde1b3f7aec48ae3a1f1c8a7ee40465e",
