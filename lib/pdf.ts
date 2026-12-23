@@ -67,7 +67,7 @@ export function createPdf(name: string, s: Inputs, date = new Date()) {
   }
 
   doc.setFillColor(...GREEN).rect(0, 0, 210, 24, "F");
-  doc.setFont("helvetica", "bold").setFontSize(17).setTextColor(255).text("Arroba Real", LEFT, 15);
+  doc.setFont("helvetica", "bold").setFontSize(17).setTextColor(255).text("Lote Certo", LEFT, 15);
   doc.setFont("helvetica", "normal").setFontSize(10).text("Simulação de recria e engorda", RIGHT, 15, { align: "right" });
 
   text(name, 16, INK, true);
@@ -110,5 +110,5 @@ export function downloadPdf(name: string, s: Inputs, date?: Date) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-  createPdf(name, s, date).save(`arroba-real-${slug || "simulacao"}.pdf`);
+  createPdf(name, s, date).save(`lote-certo-${slug || "simulacao"}.pdf`);
 }

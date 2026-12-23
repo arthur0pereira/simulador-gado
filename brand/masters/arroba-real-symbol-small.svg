@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
-  <title id="title">Arroba Real small-size symbol</title>
-  <g id="symbol">
-    <path fill="#236436" fill-rule="evenodd" d="M 128 232 A 104 104 0 1 1 232 128 A 40 40 0 0 1 167.4 159.5 A 52 52 0 1 1 126 76 H 178 V 128 A 14 14 0 0 0 206 128 A 78 78 0 1 0 128 206 Z M 126 102 A 26 26 0 1 0 126.1 102 Z"/>
-    <circle fill="#C6861C" cx="176.2" cy="205.2" r="16"/>
-  </g>
-</svg>

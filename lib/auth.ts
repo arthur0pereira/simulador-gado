@@ -8,6 +8,8 @@ import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "@/db/schema";
 import { ensureAdminAccount, isAdminEmail } from "./admin-account";
 import { attemptsLeft, emailProblem, nameProblem, passwordProblem } from "./auth-rules";
+import { claimOrder, findOrder } from "./checkout";
+import { claimProblem } from "./checkout-rules";
 import { recordError } from "./errors";
 import { attemptState, clearAttempts, countAttempt } from "./login-attempts";
 import { passwordInDatabase } from "./password";
@@ -69,12 +71,20 @@ function createAuth() {
     databaseHooks: {
       user: {
         create: {
-          // Até existir pagamento (Fase 2), a versão publicada não aceita cadastro.
+          // Só cria conta quem tem um pagamento aprovado (em desenvolvimento, o cadastro sem pedido fica aberto).
           // O e-mail do administrador nunca se cadastra: a conta dele vem da env.
-          before: async (user) => {
-            if (!import.meta.env.DEV || isAdminEmail(user.email)) {
+          before: async (user, ctx) => {
+            const order = text(ctx?.body?.order);
+            if (isAdminEmail(user.email) || (!order && !import.meta.env.DEV)) {
               throw new APIError("FORBIDDEN", { code: "SIGNUP_CLOSED", message: "Signup is closed" });
             }
+            if (!order) return;
+            const problem = claimProblem(await findOrder(order), user.email);
+            if (problem) throw new APIError("FORBIDDEN", { code: "INVALID_FIELD", message: problem });
+          },
+          after: async (user, ctx) => {
+            const order = text(ctx?.body?.order);
+            if (order) await claimOrder(order, user.id);
           },
         },
       },

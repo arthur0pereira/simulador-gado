@@ -57,7 +57,8 @@ function EyeIcon({ off }: { off: boolean }) {
   );
 }
 
-export function AuthForm({ mode }: { mode: "entrar" | "cadastro" }) {
+/** `order` é o pedido pago que libera o cadastro; `email` é o que foi informado na compra. */
+export function AuthForm({ mode, order, email: buyerEmail }: { mode: "entrar" | "cadastro"; order?: string; email?: string }) {
   const isSignUp = mode === "cadastro";
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -77,7 +78,7 @@ export function AuthForm({ mode }: { mode: "entrar" | "cadastro" }) {
     setPending(true);
     try {
       const result = isSignUp
-        ? await authClient.signUp.email({ name: String(data.get("name")).trim(), email, password })
+        ? await authClient.signUp.email({ name: String(data.get("name")).trim(), email, password, ...{ order } })
         : await authClient.signIn.email({ email, password });
       if (!result.error) return window.location.assign("/simulador");
 
@@ -111,7 +112,9 @@ export function AuthForm({ mode }: { mode: "entrar" | "cadastro" }) {
           <h1 className="text-2xl font-extrabold">{isSignUp ? "Criar sua conta" : "Entrar na conta"}</h1>
           <p className="text-muted text-sm">
             {isSignUp
-              ? "Preencha seus dados para acessar o simulador."
+              ? order
+                ? "Pagamento aprovado. Crie sua senha para acessar o simulador."
+                : "Preencha seus dados para acessar o simulador."
               : "Use o mesmo e-mail e senha cadastrados na sua compra."}
           </p>
         </div>
@@ -124,7 +127,15 @@ export function AuthForm({ mode }: { mode: "entrar" | "cadastro" }) {
               <FieldError />
             </TextField>
           )}
-          <TextField isRequired isDisabled={pending} name="email" type="email" validate={(value) => emailProblem(value) ?? true}>
+          <TextField
+            isRequired
+            isDisabled={pending}
+            isReadOnly={!!buyerEmail}
+            defaultValue={buyerEmail}
+            name="email"
+            type="email"
+            validate={(value) => emailProblem(value) ?? true}
+          >
             <Label>E-mail</Label>
             <Input autoComplete="email" className="h-12 text-base" />
             <FieldError />
@@ -171,8 +182,8 @@ export function AuthForm({ mode }: { mode: "entrar" | "cadastro" }) {
         </Form>
       </section>
 
-      <Link href={isSignUp ? "/entrar" : "/cadastro"} className="text-muted hover:text-foreground py-2 text-center text-sm underline underline-offset-4">
-        {isSignUp ? "Já tenho conta — entrar" : "Ainda não tenho conta — criar acesso"}
+      <Link href={isSignUp ? "/entrar" : "/comprar"} className="text-muted hover:text-foreground py-2 text-center text-sm underline underline-offset-4">
+        {isSignUp ? "Já tenho conta — entrar" : "Ainda não tenho conta — comprar acesso"}
       </Link>
     </div>
   );

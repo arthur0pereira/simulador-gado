@@ -55,7 +55,7 @@ export default async function Financeiro({ searchParams }: { searchParams: Promi
 
       <section className="bg-surface flex flex-col gap-4 rounded-2xl p-5 shadow-sm">
         <h2 className="text-xl font-bold">Venda e conta</h2>
-        <p className="text-muted text-sm">O valor vale para as próximas cobranças, quando o checkout estiver ligado.</p>
+        <p className="text-muted text-sm">O valor vale para as próximas cobranças.</p>
         <PaymentSettings
           price={(settings.priceCents / 100).toFixed(2).replace(".", ",")}
           handle={settings.infinitepayHandle}

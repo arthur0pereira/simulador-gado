@@ -76,7 +76,7 @@ export function Preloader() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Carregando Arroba Real"
+      aria-label="Carregando Lote Certo"
       onClick={dismiss}
       className={`preloader fixed inset-0 z-50 flex items-center justify-center overflow-hidden ${
         isExiting ? "pointer-events-none" : "cursor-pointer"
@@ -103,8 +103,8 @@ export function Preloader() {
           onEnded={dismiss}
           className="preloader-video aspect-square w-[min(84vw,400px)] object-contain select-none"
         >
-          <source src="/brand/arroba-real-preloader.webm" type="video/webm" />
-          <source src="/brand/arroba-real-preloader.mp4" type="video/mp4" />
+          <source src="/brand/lote-certo-preloader.webm" type="video/webm" />
+          <source src="/brand/lote-certo-preloader.mp4" type="video/mp4" />
         </video>
       </div>
     </div>

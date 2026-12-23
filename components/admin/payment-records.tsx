@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RefundButton } from "./refund-button";
 import { dateTime } from "@/lib/date";
 import { brl } from "@/lib/format";
 
@@ -61,6 +62,7 @@ export function PaymentRecords({ records }: { records: PaymentRecord[] }) {
             {item.method && ` · ${METHOD[item.method]}`} · {dateTime(item.date)}
             {item.affiliate && ` · indicação de ${item.affiliate}`}
           </p>
+          {item.status === "paid" && <RefundButton id={item.id} />}
         </article>
       ))}
     </>

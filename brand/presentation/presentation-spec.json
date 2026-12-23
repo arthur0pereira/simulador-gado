@@ -1,15 +1,15 @@
 {
-  "brand": "Arroba Real",
+  "brand": "Lote Certo",
   "tagline": "Descubra se o seu lote dá lucro antes de comprar o gado",
   "brief": "Simulador web B2C direto ao ponto para pecuaristas de recria e engorda calcularem lucro líquido por cabeça, ponto de equilíbrio e retorno frente ao CDI — feito para ser usado no celular sob o sol antes de fechar a compra do lote.",
   "adjectives": [
     "direto",
-    "confiável",
-    "preciso",
+    "pop",
     "do campo",
-    "limpo"
+    "confiável",
+    "memorável"
   ],
-  "criteria": "Sucesso: leitura imediata em 16 px e no sol forte, distinto de clichês bovinos e de azul genérico de fintech, funciona em 1 cor e transmite seriedade de ferramenta financeira rural.",
+  "criteria": "Sucesso: leitura imediata e carismática sem ser subliminar, funciona em 16 px e no sol forte, foge de clip-art de churrascaria e de azul genérico de fintech.",
   "industry": "consumer-app",
   "mockups": [
     "app-icon",
@@ -27,28 +27,28 @@
   "brand_color": "#236436",
   "tile_color": "#236436",
   "greyscale": false,
-  "designer": "Identidade Arroba Real",
+  "designer": "Identidade Lote Certo",
   "round": 2,
   "concepts": [
     {
-      "name": "Arroba Real — Identidade Final",
-      "symbol": "../masters/arroba-real-symbol.svg",
-      "symbol_on_tile": "../masters/arroba-real-symbol-reversed.svg",
-      "lockup": "../masters/arroba-real-horizontal.svg",
-      "lockup_on_dark": "../masters/arroba-real-horizontal-dark.svg",
-      "idea": "O símbolo da arroba (@) redesenhado como mostrador de precisão em Verde Pasto com ponto de controle em Ouro Arroba — unindo a unidade do boi ao lucro real acima do CDI.",
+      "name": "Lote Certo — Identidade Final",
+      "symbol": "../masters/lote-certo-symbol.svg",
+      "symbol_on_tile": "../masters/lote-certo-symbol-reversed.svg",
+      "lockup": "../masters/lote-certo-horizontal.svg",
+      "lockup_on_dark": "../masters/lote-certo-horizontal-dark.svg",
+      "idea": "Cabeça de boi geométrica limpa e carismática em Verde Pasto com chifres em Ouro Campo — unindo identidade agro imediata, estética pop de aplicativo e a confiança do nome Lote Certo.",
       "rationale": [
-        "Resgata o símbolo que todo pecuarista já usa no dia a dia (@) em desenho arquitetônico proprietário — sem clichê de cabeça de boi",
-        "O ponto circular em Ouro Arroba completa o arco do @ e dialoga direto com os controles deslizantes ('E se mudar? Arraste') do simulador",
-        "Harmonia total com o app: Verde Pasto (#236436 = oklch(0.45 0.1 150)) e tipografia Outfit em curvas com contraste > 7:1 sob o sol",
-        "Corte óptico dedicado para 16 px (favicon) e versão negativa afinada para fundos escuros e ícones de aplicativo"
+        "Nome curto, claro e natural no boca a boca do curral e do WhatsApp ('passa no Lote Certo antes de fechar')",
+        "Símbolo pictórico pop-agro construído em geometria limpa (taper exato de 15° e orelhas paralelas) — bonito e simpático sem cara de clip-art",
+        "Paleta integrada ao app: Verde Pasto (#236436, contraste > 7:1 sob o sol) + Ouro Campo (#C6861C / #E8AF44) + tipografia Outfit em curvas",
+        "Corte óptico dedicado para 16 px (favicon sem micro-detalhes) e versão negativa para ícone de app e fundos escuros"
       ]
     }
   ],
-  "recommendation": "Direção aprovada e finalizada com kit completo pronto para produção web, PWA, relatórios PDF e impressos.",
+  "recommendation": "Identidade Lote Certo aprovada e pronta para avançar para o desenvolvimento e atualização de todos os assets do site e vídeo motion.",
   "next_steps": [
-    "Integrar os ícones de brand/web-icons/ na pasta public/ e metadata do Next.js",
-    "Aplicar o lockup horizontal no cabeçalho do app e nos relatórios PDF gerados",
-    "Confirmar registro do domínio arrobareal.com.br e busca de marca no INPI"
+    "Validar os lockups, paleta e mockups finais da Lote Certo",
+    "Atualizar favicons, cabeçalho, login, simulador e vídeo motion preloader (.webm/.mp4) no app",
+    "Confirmar disponibilidade do domínio lotecerto.com.br e busca no INPI"
   ]
 }

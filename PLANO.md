@@ -70,11 +70,13 @@ Outros pontos:
 - Painel do administrador (`/admin`, conta com o e-mail de `ADMIN_EMAIL`): visão geral, clientes (criar, bloquear, redefinir senha) logs de erros e financeiro (recebido por dia, sobra estimada, repasses e registros; vazio até o checkout; preço e InfiniteTag editáveis, chaves só na env), funcionando localmente.
 - Afiliados: cadastro e ficha em `/admin/afiliados`, painel do afiliado em `/afiliado`, contagem de cliques, QR code e repasses, funcionando localmente. Vendas e comissões ficam zeradas até o checkout.
 
+- Fase 5 (pagamento): compra em `/comprar`, aviso em `/api/checkout/webhook`, volta em `/pagamento`, cadastro só com pedido pago e botão de reembolso no financeiro. Testado localmente com uma InfinitePay simulada. Falta uma compra real com o site publicado.
+
 ## Afiliados
 
 - Conta 1 clique por visitante por dia, sem guardar IP; robôs conhecidos são ignorados.
 - A comissão é gravada em cada venda, fica "a liberar" por 7 dias e não vale para venda reembolsada, para afiliado pausado nem para quem compra pelo próprio link.
-- **Para a Fase 5:** ao criar o pedido, chamar `attributeSale` (`lib/affiliates.ts`) com o cookie `ref` e gravar `affiliateId` e `commissionCents` em `payment`.
+- Ao criar o pedido, o checkout lê o cookie `ref` e grava o afiliado e a comissão junto do pagamento.
 - A política de privacidade precisa citar os cookies `ref` (indicação) e `vid` (visitante), de 30 dias.
 
 ## Como rodar

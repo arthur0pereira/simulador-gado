@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Lote Certo</title><g transform="translate(-25.34 -25.22) scale(1.198)">
+  <title id="title">Lote Certo reversed symbol</title>
+  <g id="symbol">
+    <path fill="#E8AF44" d="M 42 36 C 28 38 22 60 32 84 C 46 114 80 126 128 126 C 176 126 210 114 224 84 C 234 60 228 38 214 36 C 204 34 200 46 196 58 C 186 82 162 94 128 94 C 94 94 70 82 60 58 C 56 46 52 34 42 36 Z"/>
+    <path fill="#FFFFFF" d="M 62 126 C 38 128 22 142 26 156 C 30 168 48 170 71.1 160 Z"/>
+    <path fill="#FFFFFF" d="M 194 126 C 218 128 234 142 230 156 C 226 168 208 170 184.9 160 Z"/>
+    <path fill="#FFFFFF" fill-rule="evenodd" d="M 80 116 H 176 C 180 116 182 124 180 132 L 163.9 192 C 159 210 146 220 128 220 C 110 220 97 210 92.1 192 L 76 132 C 74 124 76 116 80 116 Z M 106 180 A 9.5 9.5 0 1 0 106 199 A 9.5 9.5 0 1 0 106 180 Z M 150 180 A 9.5 9.5 0 1 0 150 199 A 9.5 9.5 0 1 0 150 180 Z"/>
+  </g>
+</g></svg>

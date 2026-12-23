@@ -39,22 +39,22 @@ export default function Home() {
 
         <div className="flex flex-col gap-3">
           <Link
-            href="/entrar"
+            href="/comprar"
             className="lift bg-accent text-accent-foreground flex h-13 items-center justify-center rounded-full text-base font-bold"
           >
-            Entrar no simulador
+            Comprar acesso
           </Link>
           <Link
-            href="/cadastro"
+            href="/entrar"
             className="lift border-border bg-surface text-foreground flex h-12 items-center justify-center rounded-full border text-base font-semibold"
           >
-            Criar conta
+            Entrar no simulador
           </Link>
         </div>
       </section>
 
       <p className="text-muted text-center text-xs">
-        Arroba Real · Simulador financeiro para pecuária de corte
+        Lote Certo · Simulador financeiro para pecuária de corte
       </p>
     </div>
   );

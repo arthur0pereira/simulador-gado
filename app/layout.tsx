@@ -7,8 +7,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Arroba Real — Simulador de Recria e Engorda",
-    template: "%s · Arroba Real",
+    default: "Lote Certo — Simulador de Recria e Engorda",
+    template: "%s · Lote Certo",
   },
   description: "Descubra se o seu lote dá lucro e vence o CDI antes de comprar o gado.",
   manifest: "/site.webmanifest",

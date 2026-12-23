@@ -1,7 +1,8 @@
 // Pagamentos e configurações de venda. Quem chama já conferiu que é o administrador.
 import { env } from "cloudflare:workers";
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { affiliate, payment, payout, setting, user } from "@/db/schema";
+import { setBlocked } from "./clients";
 import { getDb } from "./db";
 import { DEFAULT_PRICE_CENTS } from "./payment-rules";
 
@@ -42,10 +43,25 @@ export async function financeData() {
 /** Só diz se cada chave está preenchida: o valor nunca sai do servidor. */
 export function keyStatus() {
   return [
-    { name: "INFINITEPAY_API_URL", label: "Endereço da API da InfinitePay", value: env.INFINITEPAY_API_URL },
-    { name: "INFINITEPAY_API_KEY", label: "Chave da API da InfinitePay", value: env.INFINITEPAY_API_KEY },
+    { name: "INFINITEPAY_API_URL", label: "Endereço da API da InfinitePay (opcional)", value: env.INFINITEPAY_API_URL },
+    { name: "INFINITEPAY_API_KEY", label: "Chave da API da InfinitePay (opcional)", value: env.INFINITEPAY_API_KEY },
     { name: "WEBHOOK_SECRET", label: "Segredo do aviso de pagamento", value: env.WEBHOOK_SECRET },
     { name: "RESEND_API_KEY", label: "Chave do envio de e-mails (Resend)", value: env.RESEND_API_KEY },
     { name: "EMAIL_FROM", label: "Remetente dos e-mails", value: env.EMAIL_FROM },
   ].map(({ value, ...key }) => ({ ...key, filled: !!value?.trim() }));
+}
+
+/**
+ * O dinheiro é devolvido no app da InfinitePay; aqui a venda deixa de contar (e a comissão junto)
+ * e o comprador perde o acesso na hora. Devolve false se a venda não estava paga.
+ */
+export async function refundPayment(id: string) {
+  const [refunded] = await getDb()
+    .update(payment)
+    .set({ status: "refunded" })
+    .where(and(eq(payment.id, id), eq(payment.status, "paid")))
+    .returning({ userId: payment.userId });
+  if (!refunded) return false;
+  if (refunded.userId) await setBlocked(refunded.userId, true);
+  return true;
 }
