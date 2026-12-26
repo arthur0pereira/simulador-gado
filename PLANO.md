@@ -83,8 +83,8 @@ Outros pontos:
 
 | Comando | Para quê |
 |---|---|
-| `npm run dev` | Desenvolvimento em `http://localhost:3000` (cadastro aberto) |
-| `npm run build` e `npm run start` | Prévia da versão publicada (cadastro só para `ADMIN_EMAIL`) |
+| `npm run dev` | Desenvolvimento em `http://localhost:3000` |
+| `npm run build` e `npm run start` | Prévia da versão publicada |
 | `npm run typecheck` | Conferir os tipos |
 | `npm test` | Comparar o cálculo com o `index.html` |
 | `npm run db:generate` e `npm run db:migrate` | Criar e aplicar mudanças no banco |

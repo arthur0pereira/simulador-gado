@@ -18,7 +18,12 @@ test("recibo do webhook e da volta ao site", () => {
 });
 
 test("cobrança: webhook só quando o site é https", () => {
-  const order = { handle: "loja", orderId, email: "a@b.co", amountCents: 4790, webhookSecret: "s&1" };
+  const order = { handle: "loja", orderId, email: "a@b.co", amountCents: 4790, webhookSecret: "s&1", hasApiKey: false };
+  // sem a chave, `options` faria a InfinitePay recusar o link
+  assert.equal("options" in linkRequest({ ...order, siteUrl: "https://x.com.br" }), false);
+  assert.deepEqual(linkRequest({ ...order, hasApiKey: true, siteUrl: "https://x.com.br" }).options, {
+    require_delivery_address: false,
+  });
   const published = linkRequest({ ...order, siteUrl: "https://x.com.br/" });
   assert.equal(published.redirect_url, "https://x.com.br/pagamento");
   assert.equal(published.webhook_url, "https://x.com.br/api/checkout/webhook?key=s%261");

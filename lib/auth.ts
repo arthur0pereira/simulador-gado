@@ -71,14 +71,13 @@ function createAuth() {
     databaseHooks: {
       user: {
         create: {
-          // Só cria conta quem tem um pagamento aprovado (em desenvolvimento, o cadastro sem pedido fica aberto).
+          // Só cria conta quem tem um pagamento aprovado.
           // O e-mail do administrador nunca se cadastra: a conta dele vem da env.
           before: async (user, ctx) => {
             const order = text(ctx?.body?.order);
-            if (isAdminEmail(user.email) || (!order && !import.meta.env.DEV)) {
+            if (isAdminEmail(user.email) || !order) {
               throw new APIError("FORBIDDEN", { code: "SIGNUP_CLOSED", message: "Signup is closed" });
             }
-            if (!order) return;
             const problem = claimProblem(await findOrder(order), user.email);
             if (problem) throw new APIError("FORBIDDEN", { code: "INVALID_FIELD", message: problem });
           },

@@ -75,6 +75,7 @@ export async function startCheckout(email: string, ref: string | undefined) {
       amountCents: priceCents,
       siteUrl: siteUrl(),
       webhookSecret: env.WEBHOOK_SECRET ?? "",
+      hasApiKey: !!env.INFINITEPAY_API_KEY,
     }),
   );
   const url = linkUrl(response);

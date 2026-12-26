@@ -111,11 +111,7 @@ export function AuthForm({ mode, order, email: buyerEmail }: { mode: "entrar" | 
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-extrabold">{isSignUp ? "Criar sua conta" : "Entrar na conta"}</h1>
           <p className="text-muted text-sm">
-            {isSignUp
-              ? order
-                ? "Pagamento aprovado. Crie sua senha para acessar o simulador."
-                : "Preencha seus dados para acessar o simulador."
-              : "Use o mesmo e-mail e senha cadastrados na sua compra."}
+            {isSignUp ? "Pagamento aprovado. Crie sua senha para acessar o simulador." : "Use o mesmo e-mail e senha cadastrados na sua compra."}
           </p>
         </div>
 

@@ -14,11 +14,8 @@ export default async function Cadastro({ searchParams }: { searchParams: Promise
   await redirectIfLoggedIn();
   const { pedido } = await searchParams;
   const order = await findOrder(pedido);
-  if (order?.status === "paid") {
-    if (order.userId) redirect("/entrar");
-    return <AuthForm mode="cadastro" order={order.id} email={order.email} />;
-  }
-  // sem pagamento aprovado não há cadastro (em desenvolvimento ele fica aberto)
-  if (!import.meta.env.DEV) redirect("/comprar");
-  return <AuthForm mode="cadastro" />;
+  // sem pagamento aprovado não há cadastro
+  if (order?.status !== "paid") redirect("/comprar");
+  if (order.userId) redirect("/entrar");
+  return <AuthForm mode="cadastro" order={order.id} email={order.email} />;
 }

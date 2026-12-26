@@ -35,6 +35,7 @@ export function linkRequest(order: {
   amountCents: number;
   siteUrl: string;
   webhookSecret: string;
+  hasApiKey: boolean;
 }) {
   const site = order.siteUrl.replace(/\/+$/, "");
   const key = order.webhookSecret ? `?key=${encodeURIComponent(order.webhookSecret)}` : "";
@@ -44,6 +45,8 @@ export function linkRequest(order: {
     items: [{ quantity: 1, price: order.amountCents, description: "Lote Certo - acesso ao simulador" }],
     customer: { email: order.email },
     redirect_url: `${site}/pagamento`,
+    // produto digital: sem etapa de entrega. A InfinitePay só aceita `options` com a chave da API.
+    ...(order.hasApiKey && { options: { require_delivery_address: false } }),
     // a InfinitePay não alcança o computador local: sem https, a confirmação vem só pela volta do comprador
     ...(site.startsWith("https://") && { webhook_url: `${site}/api/checkout/webhook${key}` }),
   };
