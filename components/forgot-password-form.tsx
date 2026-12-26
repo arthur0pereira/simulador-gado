@@ -4,7 +4,7 @@ import { Button, FieldError, Form, Input, Label, Spinner, TextField } from "@her
 import { useEffect, useState, type FormEvent } from "react";
 import { AuthCard } from "@/components/auth-card";
 import { authClient } from "@/lib/auth-client";
-import { emailProblem, RESET_LINK_MINUTES } from "@/lib/auth-rules";
+import { emailProblem } from "@/lib/auth-rules";
 
 // o que o servidor disse sobre cada e-mail: quantos envios sobram e quando aceita o próximo
 type Limit = { remaining: number; until: number };
@@ -85,10 +85,11 @@ export function ForgotPasswordForm({ expired }: { expired: boolean }) {
           <FieldError />
         </TextField>
         {sentTo && (
-          // a mesma resposta para qualquer e-mail: a tela não revela quem tem conta
-          <p role="status" className="enter font-semibold text-green-800">
-            Se houver uma conta com {sentTo}, o link chega em instantes e vale por {RESET_LINK_MINUTES} minutos. Olhe também o
-            spam.
+          <p role="status" className="enter flex items-center gap-2 font-semibold text-green-800">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="size-5 shrink-0" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            E-mail enviado
           </p>
         )}
         {limit && (
