@@ -8,7 +8,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function Entrar() {
+export default async function Entrar({ searchParams }: { searchParams: Promise<{ senha?: string }> }) {
   await redirectIfLoggedIn();
-  return <AuthForm mode="entrar" />;
+  const { senha } = await searchParams;
+  return <AuthForm mode="entrar" notice={senha === "nova" ? "Senha alterada. Entre com a nova senha." : undefined} />;
 }

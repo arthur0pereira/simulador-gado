@@ -7,12 +7,13 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "@/db/schema";
 import { ensureAdminAccount, isAdminEmail } from "./admin-account";
-import { attemptsLeft, emailProblem, nameProblem, passwordProblem } from "./auth-rules";
+import { attemptsLeft, emailProblem, nameProblem, passwordProblem, RESET_LINK_MINUTES } from "./auth-rules";
 import { claimOrder, findOrder } from "./checkout";
 import { claimProblem } from "./checkout-rules";
 import { recordError } from "./errors";
 import { attemptState, clearAttempts, countAttempt } from "./login-attempts";
 import { passwordInDatabase } from "./password";
+import { dropResetLinks, sendResetLink } from "./password-reset";
 
 function createAuth() {
   const sql = neon(env.DATABASE_URL);
@@ -40,6 +41,13 @@ function createAuth() {
       minPasswordLength: 8,
       maxPasswordLength: 72,
       password: passwordInDatabase(sql, () => env.ADMIN_PASSWORD),
+      resetPasswordTokenExpiresIn: RESET_LINK_MINUTES * 60,
+      // quem estava conectado com a senha antiga sai
+      revokeSessionsOnPasswordReset: true,
+      // em segundo plano: a resposta demora o mesmo tanto, exista a conta ou não
+      sendResetPassword: async ({ user, token }) => waitUntil(sendResetLink(user, token)),
+      // os outros links pedidos antes deixam de valer
+      onPasswordReset: async ({ user }) => dropResetLinks(user.id),
     },
     hooks: {
       // roda depois do limite de tentativas
@@ -47,7 +55,7 @@ function createAuth() {
         if (ctx.path === "/sign-up/email") {
           refuse(nameProblem(text(ctx.body?.name)) ?? emailProblem(text(ctx.body?.email)) ?? passwordProblem(text(ctx.body?.password)));
         }
-        if (ctx.path === "/change-password") refuse(passwordProblem(text(ctx.body?.newPassword)));
+        if (ctx.path === "/change-password" || ctx.path === "/reset-password") refuse(passwordProblem(text(ctx.body?.newPassword)));
         if (ctx.path === "/update-user" && ctx.body?.name !== undefined) refuse(nameProblem(text(ctx.body.name)));
         if (ctx.path === "/sign-in/email" && typeof ctx.body?.email === "string") {
           const wait = await countAttempt(sql, attemptKey(ctx.headers, ctx.body.email));

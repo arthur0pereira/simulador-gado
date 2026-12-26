@@ -27,6 +27,11 @@ export function passwordProblem(value: string) {
   return null;
 }
 
+/** Validade do link de redefinição de senha. */
+export const RESET_LINK_MINUTES = 30;
+/** Quantos links ainda válidos uma conta pode ter: segura quem tenta encher a caixa de entrada de outra pessoa. */
+export const MAX_RESET_LINKS = 3;
+
 // A cada 10 erros seguidos o login trava: 15 s na primeira vez, 1 min nas seguintes.
 export const ATTEMPTS_PER_LOCK = 10;
 export const WARN_REMAINING = 3;

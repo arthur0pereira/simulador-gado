@@ -1,11 +1,12 @@
 "use client";
 
-import { Button, Description, FieldError, Form, Input, InputGroup, Label, Spinner, TextField } from "@heroui/react";
+import { Button, FieldError, Form, Input, Label, Spinner, TextField } from "@heroui/react";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { BrandLogo } from "@/components/brand-logo";
+import { PasswordField } from "@/components/password-field";
 import { authClient } from "@/lib/auth-client";
-import { emailProblem, nameProblem, PASSWORD_HINT, passwordProblem } from "@/lib/auth-rules";
+import { emailProblem, nameProblem, passwordProblem } from "@/lib/auth-rules";
 
 const MESSAGES: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "E-mail ou senha incorretos.",
@@ -46,23 +47,21 @@ function useLock() {
   return [seconds, lock] as const;
 }
 
-/* olho aberto para mostrar a senha; riscado para ocultar */
-function EyeIcon({ off }: { off: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted size-5" aria-hidden="true">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-      <circle cx="12" cy="12" r="3" />
-      {off && <path d="M4 4l16 16" />}
-    </svg>
-  );
-}
-
 /** `order` é o pedido pago que libera o cadastro; `email` é o que foi informado na compra. */
-export function AuthForm({ mode, order, email: buyerEmail }: { mode: "entrar" | "cadastro"; order?: string; email?: string }) {
+export function AuthForm({
+  mode,
+  order,
+  email: buyerEmail,
+  notice,
+}: {
+  mode: "entrar" | "cadastro";
+  order?: string;
+  email?: string;
+  notice?: string;
+}) {
   const isSignUp = mode === "cadastro";
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   const [locked, lock] = useLock();
   const blocked = !isSignUp && locked > 0;
@@ -115,6 +114,12 @@ export function AuthForm({ mode, order, email: buyerEmail }: { mode: "entrar" | 
           </p>
         </div>
 
+        {notice && (
+          <p role="status" className="font-semibold text-green-800">
+            {notice}
+          </p>
+        )}
+
         <Form className="flex flex-col gap-4" method="post" onSubmit={onSubmit}>
           {isSignUp && (
             <TextField isRequired isDisabled={pending} name="name" validate={(value) => nameProblem(value) ?? true}>
@@ -136,31 +141,18 @@ export function AuthForm({ mode, order, email: buyerEmail }: { mode: "entrar" | 
             <Input autoComplete="email" className="h-12 text-base" />
             <FieldError />
           </TextField>
-          <TextField
-            isRequired
-            isDisabled={pending}
+          <PasswordField
             name="password"
-            type={showPassword ? "text" : "password"}
+            label="Senha"
+            isNew={isSignUp}
+            isDisabled={pending}
             validate={isSignUp ? (value) => passwordProblem(value) ?? true : undefined}
-          >
-            <Label>Senha</Label>
-            <InputGroup fullWidth className="h-12">
-              <InputGroup.Input autoComplete={isSignUp ? "new-password" : "current-password"} className="text-base" />
-              <InputGroup.Suffix className="border-0 pr-1">
-                <Button
-                  isIconOnly
-                  isDisabled={pending}
-                  variant="ghost"
-                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                  onPress={() => setShowPassword((shown) => !shown)}
-                >
-                  <EyeIcon off={showPassword} />
-                </Button>
-              </InputGroup.Suffix>
-            </InputGroup>
-            {isSignUp && <Description>{PASSWORD_HINT}</Description>}
-            <FieldError />
-          </TextField>
+          />
+          {!isSignUp && (
+            <Link href="/esqueci-senha" className="text-muted hover:text-foreground -mt-2 self-end py-1 text-sm underline underline-offset-4">
+              Esqueci minha senha
+            </Link>
+          )}
           {blocked && (
             <p role="alert" className="enter text-danger font-semibold">
               Muitas tentativas. O login está pausado, espere o tempo acabar.
