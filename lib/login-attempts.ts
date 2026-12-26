@@ -1,6 +1,14 @@
-// Contagem de erros de login no banco, por aparelho (IP) e e-mail.
+// Contagem de erros de login e de pedidos de redefinição de senha no banco, por aparelho (IP) e e-mail.
 import type { NeonQueryFunction } from "@neondatabase/serverless";
-import { ATTEMPTS_PER_LOCK, FIRST_LOCK_MS, FORGET_AFTER_MS, NEXT_LOCK_MS } from "./auth-rules";
+import {
+  ATTEMPTS_PER_LOCK,
+  FIRST_LOCK_MS,
+  FORGET_AFTER_MS,
+  MAX_RESET_LINKS,
+  NEXT_LOCK_MS,
+  RESET_FORGET_MS,
+  RESET_WAIT_MS,
+} from "./auth-rules";
 
 type Sql = NeonQueryFunction<false, false>;
 
@@ -26,6 +34,28 @@ export async function countAttempt(sql: Sql, key: string) {
     returning key`;
   if (rows.length) return 0;
   return (await attemptState(sql, key)).lockedMs;
+}
+
+/**
+ * Conta um pedido de redefinição de senha: um a cada RESET_WAIT_MS e no máximo MAX_RESET_LINKS seguidos.
+ * Devolve a situação quando o pedido não pode ser feito agora; senão, null.
+ */
+export async function countResetRequest(sql: Sql, key: string) {
+  const now = Date.now();
+  const forgotten = now - RESET_FORGET_MS;
+  const rows = await sql`
+    insert into login_attempt as a (key, failures, last_failure, locked_until)
+    values (${key}, 1, ${now}, ${now + RESET_WAIT_MS})
+    on conflict (key) do update set
+      failures = case when a.last_failure <= ${forgotten} then 1 else a.failures + 1 end,
+      last_failure = ${now},
+      locked_until = ${now}::bigint + case
+        when a.last_failure > ${forgotten} and a.failures + 1 >= ${MAX_RESET_LINKS}::int then ${RESET_FORGET_MS}::int
+        else ${RESET_WAIT_MS}::int
+      end
+    where a.locked_until <= ${now}
+    returning key`;
+  return rows.length ? null : attemptState(sql, key);
 }
 
 export async function attemptState(sql: Sql, key: string) {

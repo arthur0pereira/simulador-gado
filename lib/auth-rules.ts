@@ -31,6 +31,10 @@ export function passwordProblem(value: string) {
 export const RESET_LINK_MINUTES = 30;
 /** Quantos links ainda válidos uma conta pode ter: segura quem tenta encher a caixa de entrada de outra pessoa. */
 export const MAX_RESET_LINKS = 3;
+/** Intervalo mínimo entre dois pedidos para o mesmo e-mail. */
+export const RESET_WAIT_MS = 60_000;
+/** Depois do último pedido permitido, ou sem pedir nada por este tempo, a contagem recomeça. */
+export const RESET_FORGET_MS = RESET_LINK_MINUTES * 60_000;
 
 // A cada 10 erros seguidos o login trava: 15 s na primeira vez, 1 min nas seguintes.
 export const ATTEMPTS_PER_LOCK = 10;

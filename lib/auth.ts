@@ -7,11 +7,11 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "@/db/schema";
 import { ensureAdminAccount, isAdminEmail } from "./admin-account";
-import { attemptsLeft, emailProblem, nameProblem, passwordProblem, RESET_LINK_MINUTES } from "./auth-rules";
+import { attemptsLeft, emailProblem, MAX_RESET_LINKS, nameProblem, passwordProblem, RESET_LINK_MINUTES } from "./auth-rules";
 import { claimOrder, findOrder } from "./checkout";
 import { claimProblem } from "./checkout-rules";
 import { recordError } from "./errors";
-import { attemptState, clearAttempts, countAttempt } from "./login-attempts";
+import { attemptState, clearAttempts, countAttempt, countResetRequest } from "./login-attempts";
 import { passwordInDatabase } from "./password";
 import { dropResetLinks, sendResetLink } from "./password-reset";
 
@@ -26,6 +26,11 @@ function createAuth() {
     `${headers?.get("cf-connecting-ip") ?? "sem-ip"}|${email.trim().toLowerCase()}`;
   const locked = (ms: number) =>
     new APIError("TOO_MANY_REQUESTS", { code: "LOGIN_LOCKED", message: "Too many attempts", retryAfter: Math.ceil(ms / 1000) });
+  /** O que a tela de redefinição mostra: envios que sobram e segundos até o próximo. */
+  const resetLimit = ({ failures, lockedMs }: { failures: number; lockedMs: number }) => ({
+    remaining: Math.max(0, MAX_RESET_LINKS - failures),
+    retryAfter: Math.ceil(lockedMs / 1000),
+  });
   const refuse = (problem: string | null) => {
     if (problem) throw new APIError("BAD_REQUEST", { code: "INVALID_FIELD", message: problem });
   };
@@ -62,9 +67,22 @@ function createAuth() {
           if (wait) throw locked(wait);
           if (isAdminEmail(ctx.body.email)) await ensureAdminAccount(db);
         }
+        // conta todo e-mail, exista a conta ou não, para a resposta não revelar quem tem uma
+        if (ctx.path === "/request-password-reset" && typeof ctx.body?.email === "string") {
+          const refused = await countResetRequest(sql, `reset|${attemptKey(ctx.headers, ctx.body.email)}`);
+          if (refused) {
+            throw new APIError("TOO_MANY_REQUESTS", { code: "RESET_WAIT", message: "Wait before asking again", ...resetLimit(refused) });
+          }
+        }
       }),
       // acertou: zera a contagem. Errou: avisa quanto falta para travar.
       after: createAuthMiddleware(async (ctx) => {
+        // diz à tela quantos reenvios sobram e quando o próximo é aceito
+        if (ctx.path === "/request-password-reset" && typeof ctx.body?.email === "string") {
+          if (ctx.context.returned instanceof APIError) return;
+          const { failures, lockedMs } = await attemptState(sql, `reset|${attemptKey(ctx.headers, ctx.body.email)}`);
+          return ctx.json({ status: true, ...resetLimit({ failures, lockedMs }) });
+        }
         if (ctx.path !== "/sign-in/email" || typeof ctx.body?.email !== "string") return;
         const key = attemptKey(ctx.headers, ctx.body.email);
         if (ctx.context.newSession) return clearAttempts(sql, key);
