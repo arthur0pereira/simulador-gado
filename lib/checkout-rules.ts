@@ -45,8 +45,9 @@ export function linkRequest(order: {
     items: [{ quantity: 1, price: order.amountCents, description: "Lote Certo - acesso ao simulador" }],
     customer: { email: order.email },
     redirect_url: `${site}/pagamento`,
-    // produto digital: sem etapa de entrega. A InfinitePay só aceita `options` com a chave da API.
-    ...(order.hasApiKey && { options: { require_delivery_address: false } }),
+    // produto digital: sem etapa de entrega. 0 parcelas por nossa conta: as taxas do cartão (até 12x, já no 1x)
+    // são somadas para o comprador. A InfinitePay só aceita `options` com a chave da API.
+    ...(order.hasApiKey && { options: { require_delivery_address: false, assured_installments: 0 } }),
     // a InfinitePay não alcança o computador local: sem https, a confirmação vem só pela volta do comprador
     ...(site.startsWith("https://") && { webhook_url: `${site}/api/checkout/webhook${key}` }),
   };

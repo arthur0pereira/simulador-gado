@@ -28,7 +28,7 @@ export default async function Comprar() {
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-extrabold">Comprar acesso</h1>
           <p className="text-accent text-4xl font-extrabold tabular-nums">{price}</p>
-          <p className="text-muted text-sm">Pagamento único por Pix ou cartão, acesso vitalício.</p>
+          <p className="text-muted text-sm">Pagamento único, acesso vitalício. No Pix você paga {price}; no cartão, em até 12x, com o acréscimo das taxas.</p>
         </div>
         <BuyForm price={price} />
         <p className="text-muted text-sm">

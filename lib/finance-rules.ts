@@ -2,9 +2,6 @@
 import { saleState, HOLD_DAYS, type Sale } from "./affiliate-rules.ts";
 import { PERIODS, type PeriodKey } from "./period.ts";
 
-/** Taxa da InfinitePay no cartão à vista, recebendo em 1 dia útil (PLANO.md). Pix não tem taxa. */
-export const CARD_FEE_BPS = 420;
-
 const DAY_MS = 86_400_000;
 const MONTHS = 12;
 
@@ -60,7 +57,6 @@ export function summarizeFinance(sales: FinanceSale[], period: PeriodKey, now = 
   const affiliates = { cents: 0, sales: 0 };
   const refunded = { cents: 0, sales: 0 };
   const pending = { cents: 0, sales: 0 };
-  let fees = 0;
   let commissions = 0;
   // o que se deve a afiliados não depende do período escolhido
   const owed = { due: 0, releasing: 0 };
@@ -94,7 +90,6 @@ export function summarizeFinance(sales: FinanceSale[], period: PeriodKey, now = 
 
     add(received, sale.amountCents);
     add(sale.method === "card" ? card : pix, sale.amountCents);
-    if (sale.method === "card") fees += Math.round((sale.amountCents * CARD_FEE_BPS) / 10_000);
     if (sale.affiliateId) add(affiliates, sale.amountCents);
     commissions += sale.commissionCents;
 
@@ -112,9 +107,9 @@ export function summarizeFinance(sales: FinanceSale[], period: PeriodKey, now = 
     direct: { cents: received.cents - affiliates.cents, sales: received.sales - affiliates.sales },
     refunded,
     pending,
-    fees,
     commissions,
-    net: received.cents - fees - commissions,
+    // as taxas do cartão são pagas pelo comprador (lib/checkout-rules.ts): não saem daqui
+    net: received.cents - commissions,
     owed,
     dueBy,
     nextRelease: nextRelease as Date | null,

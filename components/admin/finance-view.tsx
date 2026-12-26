@@ -3,8 +3,8 @@ import { CopyButton } from "@/components/admin/copy-button";
 import { PaymentRecords, type PaymentRecord } from "@/components/admin/payment-records";
 import { PeriodNav } from "@/components/admin/period-nav";
 import { RevenueChart } from "@/components/admin/revenue-chart";
-import { CARD_FEE_BPS, type summarizeFinance } from "@/lib/finance-rules";
-import { brl, num } from "@/lib/format";
+import type { summarizeFinance } from "@/lib/finance-rules";
+import { brl } from "@/lib/format";
 import type { PeriodKey } from "@/lib/period";
 
 export type DueAffiliate = { id: string; name: string; pixKey: string; cents: number };
@@ -55,7 +55,7 @@ export function FinanceView({
   records: PaymentRecord[];
   truncated: boolean;
 }) {
-  const { received, fees, commissions, net, owed, nextRelease, pending, refunded } = totals;
+  const { received, commissions, net, owed, nextRelease, pending, refunded } = totals;
   const ticket = received.sales ? Math.round(received.cents / received.sales) : 0;
 
   return (
@@ -82,7 +82,6 @@ export function FinanceView({
         <dl className="flex flex-col gap-2 tabular-nums">
           {[
             { label: "Recebido", value: money(received.cents) },
-            { label: `Taxa do cartão (${num(CARD_FEE_BPS / 100)}%)`, value: `− ${money(fees)}` },
             { label: "Comissões de afiliados", value: `− ${money(commissions)}` },
           ].map((row) => (
             <div key={row.label} className="flex justify-between gap-3">
@@ -96,7 +95,7 @@ export function FinanceView({
           </div>
         </dl>
         <p className="text-muted text-sm">
-          Antes de impostos. A taxa considera cartão à vista; parcelado custa mais. Confira no app da InfinitePay.
+          Antes de impostos. As taxas do cartão são somadas ao valor pago pelo comprador. Confira no app da InfinitePay.
         </p>
       </section>
 

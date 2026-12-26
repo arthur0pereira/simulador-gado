@@ -17,11 +17,10 @@ const sale = (days: number, extra: Partial<FinanceSale> = {}): FinanceSale => ({
 });
 const fromAffiliate = { affiliateId: "a", commissionCents: 958 };
 
-test("sobra desconta taxa do cartão e comissão", () => {
+test("sobra desconta só a comissão: a taxa do cartão é do comprador", () => {
   const result = summarizeFinance([sale(1), sale(2, { method: "card", ...fromAffiliate })], "tudo", now);
   assert.equal(result.received.cents, 9580);
-  assert.equal(result.fees, 201);
-  assert.equal(result.net, 9580 - 201 - 958);
+  assert.equal(result.net, 9580 - 958);
   assert.deepEqual(result.direct, { cents: 4790, sales: 1 });
 });
 

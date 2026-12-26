@@ -23,6 +23,7 @@ test("cobrança: webhook só quando o site é https", () => {
   assert.equal("options" in linkRequest({ ...order, siteUrl: "https://x.com.br" }), false);
   assert.deepEqual(linkRequest({ ...order, hasApiKey: true, siteUrl: "https://x.com.br" }).options, {
     require_delivery_address: false,
+    assured_installments: 0,
   });
   const published = linkRequest({ ...order, siteUrl: "https://x.com.br/" });
   assert.equal(published.redirect_url, "https://x.com.br/pagamento");

@@ -111,9 +111,9 @@ O pagamento é a última etapa (decisão do dono do projeto em 19/12/2026).
 | Neon | grátis: 1 GB e 100 CU-horas por mês (há páginas antigas com 0,5 GB) |
 | Resend (e-mail) | grátis: 3.000 por mês, 100 por dia |
 | InfinitePay, Pix | sem taxa |
-| InfinitePay, cartão à vista recebendo em 1 dia útil | 4,20% (parcelado custa mais) |
+| InfinitePay, cartão (até 12x) | taxas pagas pelo comprador, já no 1x (`assured_installments: 0`) |
 
-Sobra por venda com afiliado, antes de impostos: **R$ 38,32 no Pix** e **R$ 36,31 no cartão à vista**.
+Sobra por venda com afiliado, antes de impostos: **R$ 38,32**, no Pix ou no cartão.
 
 ## Gestão
 
